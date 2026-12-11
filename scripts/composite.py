@@ -265,23 +265,25 @@ BAR_H = 210  # cinematic letterbox bar height (top and bottom)
 
 def build_30c():
     soft = dict(anim="up", dist=14, fin=0.7, fout=0.6, shadow=0.45)
-    # opening line
-    text("I went to Yunnan,", "serif", 72, W // 2, 820, 0.5, 2.8, **soft)
-    text("and it looked like this.", "serif", 72, W // 2, 910, 1.3, 2.8, **soft)
-    # title card (the one "solo" mention)
-    text("S O L O", "serifr", 150, W // 2, 760, 3.2, 4.85, track=10, **soft)
-    text("in Yunnan", "serif", 80, W // 2, 940, 3.6, 4.85, **soft)
+    # opening title (the one "solo" mention)
+    text("S O L O", "serifr", 150, W // 2, 760, 0.6, 2.85, track=10, **soft)
+    text("in Yunnan", "serif", 80, W // 2, 940, 1.1, 2.85, **soft)
     # subtitle-style lines in the bottom bar
     sub = dict(anim="fade", fin=0.5, fout=0.4, shadow=0.0)
     y = H - BAR_H + 58
-    text("Dali, in the afternoon light", "serif", 56, W // 2, y, 5.3, 6.85, fill=(235, 225, 205), **sub)
-    text("the nights were golden", "serif", 56, W // 2, y, 9.3, 10.85, fill=(235, 225, 205), **sub)
-    text("the water, impossibly clear", "serif", 56, W // 2, y, 11.3, 12.85, fill=(235, 225, 205), **sub)
-    text("into thin air", "serif", 56, W // 2, y, 17.3, 18.85, fill=(235, 225, 205), **sub)
-    text("just me & the mountains", "serif", 56, W // 2, y, 21.3, 22.85, fill=(235, 225, 205), **sub)
-    text("and a waterfall, out of nowhere", "serif", 56, W // 2, y, 25.3, 26.85, fill=(235, 225, 205), **sub)
+    lines = [
+        ("where the mountains meet the sky", 3.3, 4.85),
+        ("old streets, slow afternoons", 5.3, 6.85),
+        ("lanterns on the water", 9.3, 10.85),
+        ("a lake like glass", 11.3, 12.85),
+        ("closer to the clouds", 17.3, 18.85),
+        ("one step at a time", 21.3, 22.85),
+        ("it kept surprising me", 25.3, 26.85),
+    ]
+    for line, t0, t1 in lines:
+        text(line, "serif", 56, W // 2, y, t0, t1, fill=(235, 225, 205), **sub)
     # end card
-    text("until next time,", "serif", 72, W // 2, 800, 27.4, 29.9, **soft)
+    text("see you again,", "serif", 72, W // 2, 800, 27.4, 29.9, **soft)
     text("Y U N N A N", "serifr", 110, W // 2, 900, 27.9, 29.9, track=8, **soft)
 
 
