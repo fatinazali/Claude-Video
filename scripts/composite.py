@@ -246,9 +246,9 @@ def build_30():
     # COLD OPEN 0-2
     text("I went to", "sb", 70, W // 2, 700, 0.12, 0.98, anim="pop")
     text("Yunnan", "serif", 200, W // 2, 770, 0.3, 0.98, dist=60)
-    text("alone.", "black", 150, W // 2, 820, 1.05, 1.98, fill=(20, 20, 20), box=WARM, anim="pop")
-    # TITLE 4-6
-    text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 4.2, 5.95, track=6)
+    text("& it looked", "sb", 70, W // 2, 760, 1.05, 1.98, anim="pop")
+    text("like this", "serif", 170, W // 2, 830, 1.2, 1.98, dist=60)
+    # TITLE 4-6 (the one "solo" mention)
     text("SOLO", "black", 300, W // 2, 610, 4.0, 5.95, track=18, anim="pop", dist=60)
     text("in Yunnan", "serif", 140, W // 2, 900, 4.35, 5.95)
     # captions
@@ -256,9 +256,8 @@ def build_30():
     caption("just me & the mountains", 21.02, 21.98)
     text("a waterfall.", "serif", 120, W // 2, 1440, 23.05, 24.45)
     # OUTRO 26.5-30
-    text("solo,", "serif", 170, W // 2, 700, 26.7, 29.9, dist=50)
-    text("not lonely.", "serif", 170, W // 2, 880, 27.2, 29.9, dist=50)
-    text("YUNNAN  ·  2026", "sb", 32, W // 2, 1120, 27.8, 29.9, track=8, fill=WARM)
+    text("until next time,", "sb", 70, W // 2, 760, 26.7, 29.9, dist=50)
+    text("Yunnan", "serif", 200, W // 2, 840, 27.2, 29.9, dist=50)
 
 
 {"20s": build_20, "30s": build_30}.get(CUT, build_62)()
@@ -368,7 +367,7 @@ def polaroid(cap, p, label, angle):
     side, bottom = int(28 * k + 2), int(150 * k + 2)
     card = Image.new("RGBA", (iw + 2 * side, ih + side + bottom), (250, 248, 242, 255))
     card.paste(photo, (side, side))
-    if k > 0.6:
+    if k > 0.6 and label:
         f = font("serif", 70)
         d = ImageDraw.Draw(card)
         tw = f.getlength(label)
