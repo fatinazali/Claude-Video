@@ -97,40 +97,59 @@ HITS_20 = [2.0, 5.0, 13.0]
 BIG_HITS_20 = [2.0, 13.0]
 
 # ---------------------------------------------------------------- 30 s highlight reel
-# no stop cards, just the best moments in order; drop at 2 s, second lift at 18 s
+# Cold-open hook -> 16th-note burst -> title -> highlights with whip pans, polaroid
+# freeze-frames on selfies ("freeze:<label>"), speed ramps, a selfie collage, outro.
 SEGMENTS_30 = [
-    ("IMG_9052", 12.5, 2.0, 1.0, "title"),
+    ("IMG_9175", 4.5, 1.0, 1.0, "hook"),          # "I went to Yunnan"
+    ("IMG_9220", 6.0, 1.0, 1.0, "hook"),          # "alone."
+    # DROP burst: 8 cuts x 0.25 s
+    ("IMG_8875", 6.0, 0.25, 2.0, "teaser"),
+    ("IMG_8926", 9.0, 0.25, 1.5, "teaser"),
+    ("IMG_9045", 0.5, 0.25, 1.5, "teaser"),
+    ("IMG_9147", 3.0, 0.25, 1.0, "teaser"),
+    ("IMG_9154", 2.2, 0.25, 1.5, "teaser"),
+    ("IMG_9338", 2.5, 0.25, 1.5, "teaser"),
+    ("IMG_9344", 6.0, 0.25, 1.0, "teaser"),
+    ("IMG_9371", 6.5, 0.25, 1.0, "teaser"),
+    ("IMG_9052", 12.5, 2.0, 1.0, "title"),        # SOLO in Yunnan
     ("IMG_8875", 4.0, 1.0, 2.0, "hl"),
     ("IMG_8881", 0.5, 1.0, 2.0, "hl"),
-    ("IMG_8881", 10.5, 1.5, 1.0, "hl"),
-    ("IMG_8926", 9.0, 1.5, 1.5, "hl"),
-    ("IMG_9045", 0.5, 1.0, 1.5, "hl"),
+    ("IMG_8881", 10.5, 1.5, 1.0, "freeze:3 NOV"),
+    ("IMG_8926", 11.0, 1.0, 1.5, "hl"),
     ("IMG_9045", 6.8, 1.0, 1.5, "hl"),
-    ("IMG_9052", 19.0, 1.5, 1.0, "hl"),
-    ("IMG_9147", 3.0, 1.5, 1.0, "hl"),
-    ("IMG_9154", 2.2, 1.0, 1.5, "hl"),
-    ("IMG_9175", 4.5, 1.0, 1.0, "hl"),
+    ("IMG_9052", 19.0, 1.0, 1.0, "hl"),
+    ("IMG_9147", 4.0, 1.0, 1.0, "hl"),
+    ("IMG_9154", 2.2, 0.5, 2.5, "hl"),            # ramp: fast...
+    ("IMG_9175", 0.2, 1.0, 1.5, "hl"),            # altitude counter
     ("IMG_9203", 2.0, 1.0, 2.0, "hl"),
-    ("IMG_9203", 18.7, 1.0, 1.0, "hl"),
-    ("IMG_9220", 5.0, 2.0, 1.0, "hl"),
-    ("IMG_9338", 2.5, 1.0, 1.5, "hl"),
+    ("IMG_9203", 18.7, 1.5, 1.0, "freeze:4 NOV"),
+    ("IMG_9220", 3.0, 0.5, 1.0, "hl"),            # breath before 2nd drop
+    ("IMG_9338", 2.5, 1.0, 1.5, "hl"),            # 2nd drop
     ("IMG_9350", 18.5, 1.0, 2.0, "hl"),
     ("IMG_9306", 4.5, 1.0, 2.0, "hl"),
-    ("IMG_9290", 11.0, 1.0, 1.0, "hl"),
-    ("IMG_9334", 2.5, 1.0, 2.0, "hl"),
-    ("IMG_9344", 5.2, 1.5, 0.5, "hl"),
-    ("IMG_9376", 2.0, 1.5, 1.0, "hl"),
-    ("IMG_9371", 2.0, 4.0, 2.0, "outro"),
+    ("IMG_9290", 11.0, 1.5, 1.0, "freeze:5 NOV"),
+    ("IMG_9334", 2.5, 0.5, 3.0, "hl"),            # ramp: fast...
+    ("IMG_9344", 5.2, 1.5, 0.4, "hl"),            # ...into slow-mo
+    ("IMG_9376", 2.0, 1.0, 1.0, "hl"),
+    ("COLLAGE", 0.0, 1.0, 1.0, "collage"),
+    ("IMG_9371", 2.0, 3.5, 2.0, "outro"),
 ]
-SECTIONS_30 = [(0, 2, "intro"), (2, 18, "main"), (18, 26, "main2"), (26, 30.5, "outro")]
-RISERS_30 = [(2, 2.0), (18, 1.5)]
-IMPACTS_30 = [(2, 0.6), (18, 0.5), (26, 0.3)]
-HITS_30 = [2.0, 18.0]
-BIG_HITS_30 = [2.0, 18.0]
+COLLAGE_30 = [("IMG_8881", 11.5), ("IMG_9203", 19.5), ("IMG_9290", 12.0)]
+SECTIONS_30 = [(0, 2, "intro"), (2, 4, "drop"), (4, 6, "title"), (6, 17.5, "main"),
+               (17.5, 18, "title"), (18, 26.5, "main2"), (26.5, 30.5, "outro")]
+RISERS_30 = [(2, 2.0), (6, 0.5), (18, 1.0)]
+IMPACTS_30 = [(2, 0.7), (4, 0.45), (18, 0.6), (26.5, 0.3)]
+HITS_30 = [2.0, 4.0, 18.0]
+BIG_HITS_30 = [2.0, 4.0, 18.0]
+WHIPS_30 = [7.0, 9.5, 10.5, 14.0, 19.0, 20.0, 24.5, 25.5]
+LEAKS_30 = [4.0, 18.0, 26.5]
+ALTITUDE_30 = (14.0, 16.0)
 
+WHIPS, LEAKS, COLLAGE, ALTITUDE = [], [], [], (14.0, 20.0)
 if CUT == "30s":
     SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
         SEGMENTS_30, SECTIONS_30, RISERS_30, IMPACTS_30, HITS_30, BIG_HITS_30)
+    WHIPS, LEAKS, COLLAGE, ALTITUDE = WHIPS_30, LEAKS_30, COLLAGE_30, ALTITUDE_30
 elif CUT == "20s":
     SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
         SEGMENTS_20, SECTIONS_20, RISERS_20, IMPACTS_20, HITS_20, BIG_HITS_20)
@@ -138,6 +157,7 @@ else:
     SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
         SEGMENTS_62, SECTIONS_62, RISERS_62, IMPACTS_62, HITS_62, BIG_HITS_62)
 DROP = SECTIONS[1][0]
+FREEZE = 0.5  # seconds of polaroid freeze at the end of "freeze:" segments
 
 
 def timeline():

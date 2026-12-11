@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import BIG_HITS, CUT, FPS, H, HITS, OVER, TOTAL, W, timeline  # noqa: E402
+from edl import ALTITUDE, BIG_HITS, CUT, FPS, FREEZE, H, HITS, LEAKS, OVER, TOTAL, W, WHIPS, timeline  # noqa: E402
 
 WORK, MUSIC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 PREVIEW = None
@@ -243,17 +243,22 @@ def build_20():
 
 
 def build_30():
-    # TITLE 0-2
-    text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 0.25, 1.95, track=6)
-    text("SOLO", "black", 300, W // 2, 610, 0.1, 1.95, track=18, anim="pop", dist=60)
-    text("in Yunnan", "serif", 140, W // 2, 900, 0.45, 1.95)
-    caption("into thin air", 15.02, 15.98)
+    # COLD OPEN 0-2
+    text("I went to", "sb", 70, W // 2, 700, 0.12, 0.98, anim="pop")
+    text("Yunnan", "serif", 200, W // 2, 770, 0.3, 0.98, dist=60)
+    text("alone.", "black", 150, W // 2, 820, 1.05, 1.98, fill=(20, 20, 20), box=WARM, anim="pop")
+    # TITLE 4-6
+    text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 4.2, 5.95, track=6)
+    text("SOLO", "black", 300, W // 2, 610, 4.0, 5.95, track=18, anim="pop", dist=60)
+    text("in Yunnan", "serif", 140, W // 2, 900, 4.35, 5.95)
+    # captions
+    caption("into thin air", 16.02, 16.98)
     caption("just me & the mountains", 21.02, 21.98)
-    text("a waterfall.", "serif", 120, W // 2, 1440, 23.02, 24.45)
-    # OUTRO 26-30
-    text("solo,", "serif", 170, W // 2, 700, 26.2, 29.9, dist=50)
-    text("not lonely.", "serif", 170, W // 2, 880, 26.8, 29.9, dist=50)
-    text("YUNNAN  ·  2026", "sb", 32, W // 2, 1120, 27.5, 29.9, track=8, fill=WARM)
+    text("a waterfall.", "serif", 120, W // 2, 1440, 23.05, 24.45)
+    # OUTRO 26.5-30
+    text("solo,", "serif", 170, W // 2, 700, 26.7, 29.9, dist=50)
+    text("not lonely.", "serif", 170, W // 2, 880, 27.2, 29.9, dist=50)
+    text("YUNNAN  ·  2026", "sb", 32, W // 2, 1120, 27.8, 29.9, track=8, fill=WARM)
 
 
 {"20s": build_20, "30s": build_30}.get(CUT, build_62)()
@@ -295,10 +300,10 @@ def draw_items(frame, t):
 
 def altitude_widget(frame, t):
     """Counter during the cable-car ride: lower station 3,356 m -> upper 4,506 m."""
-    t0, t1 = 14.0, 20.0
-    if CUT != "62s" or not (t0 <= t < t1):
+    t0, t1 = ALTITUDE
+    if CUT not in ("62s", "30s") or not (t0 <= t < t1):
         return
-    p = ease_out((t - t0 - 0.2) / 4.8)
+    p = ease_out((t - t0 - 0.15) / max(0.5, (t1 - t0) * 0.8))
     alt = int(3356 + (4506 - 3356) * p)
     k = min(1, (t - t0) / 0.3) * min(1, (t1 - t) / 0.25)
     img = Image.new("RGBA", (760, 250), (0, 0, 0, 0))
@@ -347,6 +352,84 @@ def camera(t):
     return z, dx, dy
 
 
+# ---------------------------------------------------------------- polaroid freeze / whip / leak
+FROZEN = {}
+
+
+def polaroid(cap, p, label, angle):
+    """Freeze-frame shrinking into a tilted polaroid over a blurred copy of itself."""
+    k = ease_out(p / 0.35)
+    img = Image.fromarray((np.clip(cap, 0, 1) * 255).astype(np.uint8))
+    bg = img.resize((W // 6, H // 6), Image.BILINEAR).filter(ImageFilter.GaussianBlur(6)).resize((W, H), Image.BILINEAR)
+    bg = Image.fromarray((np.asarray(bg, dtype=np.float32) * 0.55).astype(np.uint8))
+    sc = 1.0 - 0.27 * k
+    iw, ih = int(W * sc), int(H * sc * 0.86)
+    photo = img.crop((0, int(H * 0.07), W, int(H * 0.93))).resize((iw, ih), Image.BILINEAR)
+    side, bottom = int(28 * k + 2), int(150 * k + 2)
+    card = Image.new("RGBA", (iw + 2 * side, ih + side + bottom), (250, 248, 242, 255))
+    card.paste(photo, (side, side))
+    if k > 0.6:
+        f = font("serif", 70)
+        d = ImageDraw.Draw(card)
+        tw = f.getlength(label)
+        d.text(((card.width - tw) / 2, ih + side + bottom * 0.18), label, font=f,
+               fill=(60, 60, 60, int(255 * min(1, (k - 0.6) / 0.3))))
+    rot = card.rotate(angle * k, resample=Image.BICUBIC, expand=True)
+    sh = Image.new("RGBA", rot.size, (0, 0, 0, 0))
+    sh.putalpha(rot.getchannel("A").point(lambda v: int(v * 0.6)).filter(ImageFilter.GaussianBlur(18)))
+    x, y = (W - rot.width) // 2, (H - rot.height) // 2 - int(30 * k)
+    bg = bg.convert("RGBA")
+    bg.alpha_composite(sh, (x + 10, y + 24))
+    bg.alpha_composite(rot, (x, y))
+    return np.asarray(bg.convert("RGB"), dtype=np.float32) / 255.0
+
+
+def hblur(fr, r):
+    if r < 2:
+        return fr
+    pad = np.pad(fr, ((0, 0), (r + 1, r), (0, 0)), mode="edge")
+    c = np.cumsum(pad, axis=1, dtype=np.float32)
+    return (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+
+
+def hshift(fr, dx):
+    dx = int(dx)
+    if dx == 0:
+        return fr
+    if dx > 0:
+        return np.concatenate([np.repeat(fr[:, :1], dx, 1), fr[:, :-dx]], 1)
+    return np.concatenate([fr[:, -dx:], np.repeat(fr[:, -1:], -dx, 1)], 1)
+
+
+def whip(fr, t, d=0.12):
+    for c in WHIPS:
+        if c - d <= t < c:
+            p = (t - (c - d)) / d
+            return hblur(hshift(fr, -W * 0.45 * p ** 2), int(90 * p))
+        if c <= t < c + d:
+            p = (t - c) / d
+            q = 1 - ease_out(p)
+            return hblur(hshift(fr, W * 0.45 * q), int(90 * q))
+    return fr
+
+
+_yy, _xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32)
+
+
+def leak(fr, t, dur=0.8):
+    for c in LEAKS:
+        u = t - c + 0.1
+        if 0 <= u < dur:
+            p = u / dur
+            a = np.sin(np.pi * p) ** 1.5 * 0.55
+            cx, cy = -200 + (W + 400) * p, H * 0.35
+            g = np.exp(-(((_xx - cx) / 520) ** 2 + ((_yy - cy) / 900) ** 2))
+            g = np.repeat(np.repeat(g, 8, 0), 8, 1)[:H, :W, None]
+            col = np.array([1.0, 0.55, 0.22], np.float32)
+            return 1 - (1 - fr) * (1 - g * a * col)  # screen blend
+    return fr
+
+
 def render_frame(raw, t, fi):
     z, dx, dy = camera(t)
     cw, ch = OW / z, OH / z
@@ -356,13 +439,25 @@ def render_frame(raw, t, fi):
     img = img.resize((W, H), Image.BILINEAR, box=box)
     fr = np.asarray(img, dtype=np.float32) / 255.0
 
+    shutter_fl = 0.0
+    s_now = seg_at(t)
+    if s_now["tag"].startswith("freeze:") and t >= s_now["end"] - FREEZE:
+        if s_now["i"] not in FROZEN:
+            FROZEN[s_now["i"]] = fr.copy()
+        u = t - (s_now["end"] - FREEZE)
+        ang = (-4, 3.5, -3)[sum(1 for x in SEGS[:s_now["i"]] if x["tag"].startswith("freeze:")) % 3]
+        fr = polaroid(FROZEN[s_now["i"]], u / FREEZE, s_now["tag"][7:], ang)
+        shutter_fl = 0.8 * np.exp(-u / 0.05)
+    fr = whip(fr, t)
+
     # readable text: soft dark gradient at the bottom and a hint at the top
     fr *= SHADE
     draw_items(fr, t)
     altitude_widget(fr, t)
+    fr = leak(fr, t)
 
     # white flash on hits
-    fl = 0.0
+    fl = shutter_fl
     for h in BIG_HITS:
         if 0 <= t - h < 0.4:
             fl = max(fl, 0.85 * np.exp(-(t - h) / 0.07))

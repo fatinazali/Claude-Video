@@ -12,7 +12,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import BPM, DROP, IMPACTS, RISERS, SECTIONS, TOTAL  # noqa: E402
+from edl import BPM, DROP, FREEZE, IMPACTS, RISERS, SECTIONS, TOTAL, WHIPS, timeline  # noqa: E402
 
 SR = 48000
 BEAT = 60 / BPM
@@ -134,6 +134,29 @@ def impact():
     return np.tanh(1.3 * boom) + crash
 
 
+def whoosh(dur=0.36):
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = rng.uniform(-1, 1, n)
+    out = np.zeros(n)
+    blocks = 24
+    for b in range(blocks):
+        a, z = b * n // blocks, (b + 1) * n // blocks
+        ph = b / blocks
+        fc = 500 + 5000 * np.sin(np.pi * ph)
+        out[a:z] = bp(x[max(0, a - 1000):z], fc * 0.6, min(fc * 1.5, 20000))[-(z - a):]
+    return out * np.sin(np.pi * t / dur) ** 2
+
+
+def shutter():
+    n = int(0.16 * SR); t = np.arange(n) / SR
+    out = np.zeros(n)
+    for d in (0.0, 0.07):
+        m = t >= d
+        out[m] += hp(rng.uniform(-1, 1, m.sum()), 2500) * np.exp(-(t[m] - d) / 0.008)
+        out[m] += np.sin(2 * np.pi * 1800 * (t[m] - d)) * np.exp(-(t[m] - d) / 0.004) * 0.5
+    return out
+
+
 def downlifter(dur):
     return riser(dur)[::-1] * 0.7
 
@@ -243,7 +266,12 @@ for hit, rlen in RISERS:
     place(fx, riser(rlen), hit - rlen, 0.35)
 for hit, g in IMPACTS:
     place(fx, impact(), hit, g)
-if any(name == "title" for _, _, name in SECTIONS):
+for w in WHIPS:
+    place(fx, whoosh(), w - 0.18, 0.5)
+for seg in timeline():
+    if seg["tag"].startswith("freeze:"):
+        place(fx, shutter(), seg["end"] - FREEZE, 0.6)
+if any(name == "title" for _, _, name in SECTIONS) and TOTAL > 40:
     place(fx, downlifter(1.6), [a for a, _, n in SECTIONS if n == "title"][0] + 0.05, 0.25)
 
 # ---------------------------------------------------------------- mix

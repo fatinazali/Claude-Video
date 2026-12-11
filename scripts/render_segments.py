@@ -32,7 +32,39 @@ def atempo_chain(speed):
     return ",".join(parts)
 
 
+def render_collage(seg, v, a):
+    """Three selfie strips sliding in (left, right, left) with thin white separators."""
+    sh = OH // 3 // 2 * 2
+    args = ["ffmpeg", "-v", "error", "-y"]
+    for clip, sin in COLLAGE:
+        args += ["-ss", f"{sin}", "-t", f"{seg['dur'] + 0.2}", "-i", os.path.join(SRC, clip + ".MOV")]
+    fc = []
+    for k in range(3):
+        fc.append(f"[{k}:v]setpts=PTS-STARTPTS,fps={FPS},scale={OW}:-2:flags=lanczos,crop={OW}:{sh}[s{k}]")
+    fc.append(f"color=black:s={OW}x{OH}:r={FPS}:d={seg['dur']}[bg]")
+    xs = [
+        "if(lt(t,0.18),-w+w*t/0.18,0)",
+        "if(lt(t,0.06),W,if(lt(t,0.24),w*(1-(t-0.06)/0.18),0))",
+        "if(lt(t,0.12),-w,if(lt(t,0.30),-w+w*(t-0.12)/0.18,0))",
+    ]
+    prev = "bg"
+    for k in range(3):
+        fc.append(f"[{prev}][s{k}]overlay=x='{xs[k]}':y={k * sh}:eval=frame[o{k}]")
+        prev = f"o{k}"
+    fc.append(f"[{prev}]drawbox=x=0:y={sh - 3}:w=iw:h=6:color=white@0.9:t=fill,"
+              f"drawbox=x=0:y={2 * sh - 3}:w=iw:h=6:color=white@0.9:t=fill,{GRADE},format=yuv420p[out]")
+    subprocess.run(args + ["-filter_complex", ";".join(fc), "-map", "[out]",
+                           "-frames:v", str(round(seg["dur"] * FPS)),
+                           "-c:v", "libx264", "-preset", "fast", "-crf", "14", v], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                    "-t", f"{seg['dur']}", a], check=True)
+    return seg["i"]
+
+
 def render(seg):
+    if seg["clip"] == "COLLAGE":
+        return render_collage(seg, os.path.join(WORK, f"seg{seg['i']:02d}.mp4"),
+                              os.path.join(WORK, f"seg{seg['i']:02d}.wav"))
     src = os.path.join(SRC, seg["clip"] + ".MOV")
     span = seg["dur"] * seg["speed"]
     v = os.path.join(WORK, f"seg{seg['i']:02d}.mp4")
