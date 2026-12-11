@@ -8,7 +8,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import FPS, H, OVER, W, timeline  # noqa: E402
+from edl import COLLAGE, FPS, H, OVER, W, timeline  # noqa: E402
 
 SRC, WORK = sys.argv[1], sys.argv[2]
 os.makedirs(WORK, exist_ok=True)
@@ -54,7 +54,7 @@ def render_collage(seg, v, a):
     fc.append(f"[{prev}]drawbox=x=0:y={sh - 3}:w=iw:h=6:color=white@0.9:t=fill,"
               f"drawbox=x=0:y={2 * sh - 3}:w=iw:h=6:color=white@0.9:t=fill,{GRADE},format=yuv420p[out]")
     subprocess.run(args + ["-filter_complex", ";".join(fc), "-map", "[out]",
-                           "-frames:v", str(round(seg["dur"] * FPS)),
+                           "-frames:v", str(round(seg["end"] * FPS) - round(seg["start"] * FPS)),
                            "-c:v", "libx264", "-preset", "fast", "-crf", "14", v], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
                     "-t", f"{seg['dur']}", a], check=True)
@@ -76,7 +76,7 @@ def render(seg):
     )
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-ss", f"{seg['sin']}", "-t", f"{span}", "-i", src,
-        "-map", "0:v:0", "-vf", vf, "-frames:v", str(round(seg["dur"] * FPS)),
+        "-map", "0:v:0", "-vf", vf, "-frames:v", str(round(seg["end"] * FPS) - round(seg["start"] * FPS)),
         "-c:v", "libx264", "-preset", "fast", "-crf", "14", v,
     ], check=True)
     subprocess.run([

@@ -1,6 +1,6 @@
 # Solo in Yunnan: travel reels
 
-- `output/solo-in-yunnan-30s.mp4`: a 30 s highlight reel with no stop cards (Dali, Lijiang, Shangri-La highlights)
+- `output/solo-in-yunnan-30s.mp4`: a 30 s highlight reel: cold-open hook, very fast cuts on the drop, whip pans, polaroid freeze-frames, speed ramps, a selfie collage
 - `output/solo-in-yunnan-20s.mp4`: a 20 s cut, Dali → Lijiang → Shangri-La (Tiger Leaping Gorge)
 - `output/solo-in-yunnan.mp4`: the 62 s cut, Lijiang → Tiger Leaping Gorge → Kunming
 
