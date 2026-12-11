@@ -12,7 +12,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import BPM, TOTAL  # noqa: E402
+from edl import BPM, DROP, IMPACTS, RISERS, SECTIONS, TOTAL  # noqa: E402
 
 SR = 48000
 BEAT = 60 / BPM
@@ -173,12 +173,17 @@ LEAD = [  # (beat offset in a 4-bar phrase, midi, beats)
 
 
 def section(t):
-    if t < 4: return "intro"
-    if t < 8: return "drop"
-    if t < 10: return "title"
-    if t < 46: return "main2" if t >= 26 else "main"
-    if t < 56: return "light"
+    for a, b, name in SECTIONS:
+        if a <= t < b:
+            return name
     return "outro"
+
+
+def section_start(t):
+    for a, b, name in SECTIONS:
+        if a <= t < b:
+            return a
+    return 0.0
 
 
 drums = np.zeros(N); bass = np.zeros(N); pads = np.zeros(N)
@@ -226,19 +231,20 @@ for bar in range(int(TOTAL / BAR)):
     g = {"intro": 0.55, "title": 0.6, "outro": 0.6}.get(sec, 0.35)
     place(pads, pad_chord(ch["pad"], BAR + 0.3), t, g)
     if sec == "main2":
-        phrase_t0 = 26 + ((t - 26) // (4 * BAR)) * 4 * BAR
+        s0 = section_start(t)
+        phrase_t0 = s0 + ((t - s0) // (4 * BAR)) * 4 * BAR
         if abs(t - phrase_t0) < 1e-6:
             for off, m, ln in LEAD:
-                if phrase_t0 + off * BEAT < 46:
+                if section(phrase_t0 + off * BEAT) == "main2":
                     place(lead, lead_note(m, ln * BEAT), phrase_t0 + off * BEAT, 0.16)
 
 # FX: risers into each section hit, impacts on hits
-for hit, rlen in [(4, 2.0), (10, 1.0), (26, 2.0), (46, 2.0)]:
+for hit, rlen in RISERS:
     place(fx, riser(rlen), hit - rlen, 0.35)
-for hit in (4, 8, 26, 46):
-    place(fx, impact(), hit, 0.6)
-place(fx, downlifter(1.6), 8.05, 0.25)
-place(fx, impact(), 56, 0.35)
+for hit, g in IMPACTS:
+    place(fx, impact(), hit, g)
+if any(name == "title" for _, _, name in SECTIONS):
+    place(fx, downlifter(1.6), [a for a, _, n in SECTIONS if n == "title"][0] + 0.05, 0.25)
 
 # ---------------------------------------------------------------- mix
 pads = reverb(pads, 2.5, 0.35) * side
@@ -253,9 +259,9 @@ mix = hp(mix, 28)
 # intro: lowpass-filtered feel for the first 4s, outro fade
 t = np.arange(N) / SR
 intro_lp = lp(mix, 900)
-w = np.clip((t - 3.5) / 0.5, 0, 1)
+w = np.clip((t - (DROP - 0.5)) / 0.5, 0, 1)
 mix = intro_lp * (1 - w) + mix * w
-mix *= np.clip((TOTAL + 0.5 - t) / 3.5, 0, 1)
+mix *= np.clip((TOTAL + 0.5 - t) / (3.5 if TOTAL > 30 else 1.6), 0, 1)
 
 mix = np.tanh(mix * 0.8) / np.tanh(0.8)
 mix /= np.max(np.abs(mix)) / 0.89

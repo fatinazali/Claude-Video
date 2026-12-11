@@ -1,4 +1,9 @@
-# Solo in Yunnan: travel reel
+# Solo in Yunnan: travel reels
+
+- `output/solo-in-yunnan-20s.mp4`: a 20 s cut, Dali → Lijiang → Shangri-La (Tiger Leaping Gorge)
+- `output/solo-in-yunnan.mp4`: the 62 s cut, Lijiang → Tiger Leaping Gorge → Kunming
+
+Build the 20 s cut by setting `CUT=20s` before running the three scripts below.
 
 `output/solo-in-yunnan.mp4`: a 62 s vertical (1080×1920, 30 fps) reel built from 14 iPhone clips (Nov 4–6, 2026).
 

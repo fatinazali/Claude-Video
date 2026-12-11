@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import FPS, H, OVER, TOTAL, W, timeline  # noqa: E402
+from edl import BIG_HITS, CUT, FPS, H, HITS, OVER, TOTAL, W, timeline  # noqa: E402
 
 WORK, MUSIC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 PREVIEW = None
@@ -154,52 +154,18 @@ def caption(sentence, t0, t1, y=1480):
     words(sentence, "b", 60, W // 2, y, t0, t1)
 
 
-# HOOK 0-4 ------------------------------------------------------
-text("what happens when", "sb", 64, W // 2, 640, 0.30, 3.92)
-text("you travel to", "sb", 64, W // 2, 725, 0.90, 3.92)
-text("Yunnan", "serif", 190, W // 2, 800, 1.55, 3.92, dist=60)
-text("alone?", "black", 120, W // 2, 1040, 2.45, 3.92, fill=(20, 20, 20), box=WARM, anim="pop")
-
-# TITLE 8-10 -----------------------------------------------------
-text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 8.05, 9.92, track=6)
-text("SOLO", "black", 300, W // 2, 610, 8.0, 9.92, track=18, anim="pop", dist=60)
-text("in Yunnan", "serif", 140, W // 2, 900, 8.25, 9.92)
-text("LIJIANG  ·  TIGER LEAPING GORGE  ·  KUNMING", "m", 28, W // 2, 1100, 8.45, 9.92, track=4)
-
-
 # CHAPTER CARDS --------------------------------------------------
-def chapter(n, name1, name2, info, t0, t1, pilltxt, day_end):
+def chapter(n, name1, name2, info, t0, t1, pilltxt, day_end, label=None):
     x, y = 80, 1250
-    text(f"DAY 0{n}", "xb", 36, x, y, t0, t1, anchor="lt", track=10, fill=WARM, anim="left")
-    add(line_img(120), x + 230, y + 22, t0 + 0.1, t1, anim="left", dist=60)
+    label = label or f"DAY 0{n}"
+    text(label, "xb", 36, x, y, t0, t1, anchor="lt", track=10, fill=WARM, anim="left")
+    lw = int(sum(font("xb", 36).getlength(c) for c in label) + 10 * (len(label) - 1))
+    add(line_img(120), x + lw + 30, y + 22, t0 + 0.1, t1, anim="left", dist=60)
     text(name1, "serif", 128, x - 6, y + 50, t0 + 0.12, t1, anchor="lt", anim="up")
     if name2:
         text(name2, "serif", 128, x - 6, y + 185, t0 + 0.22, t1, anchor="lt", anim="up")
     text(info, "m", 30, x, y + (330 if name2 else 195), t0 + 0.35, t1, anchor="lt", track=3, anim="up")
     add(pill_img(pilltxt), 60, 120, t1 - 0.1, day_end - 0.06, anim="fade", fin=0.3, fout=0.15)
-
-
-chapter(1, "Jade Dragon", "Snow Mountain", "LIJIANG  ·  YUNNAN PROVINCE",
-        10.0, 12.9, "DAY 1  ·  LIJIANG", 26.0)
-chapter(2, "Tiger Leaping", "Gorge", "ONE OF THE DEEPEST GORGES ON EARTH", 26.0, 28.9, "DAY 2  ·  TIGER LEAPING GORGE", 46.0)
-chapter(3, "Kunming", None, "THE CITY OF ETERNAL SPRING", 46.0, 48.9, "DAY 3  ·  KUNMING", 56.0)
-
-# DAY 1 captions ---------------------------------------------------
-caption("taking the cable car up", 13.0, 14.0, y=1500)
-caption("into thin air", 20.05, 21.9)
-caption("the scale of this place", 22.05, 23.9)
-caption("and a quiet ride back down", 24.05, 25.9)
-# DAY 2
-caption("poles out. let's go.", 28.95, 29.9)
-caption("the trail hugs the cliff", 32.05, 33.9)
-caption("just me & the mountains", 34.05, 37.9)
-caption("then, out of nowhere —", 38.05, 39.9)
-text("a waterfall.", "serif", 120, W // 2, 1440, 40.05, 41.9)
-caption("worth every single step", 42.2, 45.9)
-# DAY 3
-caption("slowing down in the city", 48.95, 49.9)
-caption("peace in the middle of it all", 52.05, 53.9)
-caption("people-watching, mostly", 54.05, 55.9)
 
 
 def location_tag(label, sub, t0, t1, y=1430):
@@ -209,17 +175,77 @@ def location_tag(label, sub, t0, t1, y=1430):
     text(sub, "m", 28, 148, y + 64, t0 + 0.18, t1, anchor="lt", track=3, anim="left")
 
 
-location_tag("Shuncheng Mosque", "KUNMING  ·  YUNNAN", 50.05, 51.9)
+def build_62():
+    # HOOK 0-4 ------------------------------------------------------
+    text("what happens when", "sb", 64, W // 2, 640, 0.30, 3.92)
+    text("you travel to", "sb", 64, W // 2, 725, 0.90, 3.92)
+    text("Yunnan", "serif", 190, W // 2, 800, 1.55, 3.92, dist=60)
+    text("alone?", "black", 120, W // 2, 1040, 2.45, 3.92, fill=(20, 20, 20), box=WARM, anim="pop")
 
-# OUTRO 56-62 --------------------------------------------------
-text("solo,", "serif", 170, W // 2, 700, 56.6, 61.2, dist=50)
-text("not lonely.", "serif", 170, W // 2, 880, 57.4, 61.2, dist=50)
-text("3 DAYS  ·  3 PLACES  ·  1 ME", "sb", 32, W // 2, 1120, 58.4, 61.2, track=8, fill=WARM)
+    # TITLE 8-10 -----------------------------------------------------
+    text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 8.05, 9.92, track=6)
+    text("SOLO", "black", 300, W // 2, 610, 8.0, 9.92, track=18, anim="pop", dist=60)
+    text("in Yunnan", "serif", 140, W // 2, 900, 8.25, 9.92)
+    text("LIJIANG  ·  TIGER LEAPING GORGE  ·  KUNMING", "m", 28, W // 2, 1100, 8.45, 9.92, track=4)
+
+
+    chapter(1, "Jade Dragon", "Snow Mountain", "LIJIANG  ·  YUNNAN PROVINCE",
+            10.0, 12.9, "DAY 1  ·  LIJIANG", 26.0)
+    chapter(2, "Tiger Leaping", "Gorge", "ONE OF THE DEEPEST GORGES ON EARTH", 26.0, 28.9, "DAY 2  ·  TIGER LEAPING GORGE", 46.0)
+    chapter(3, "Kunming", None, "THE CITY OF ETERNAL SPRING", 46.0, 48.9, "DAY 3  ·  KUNMING", 56.0)
+
+    # DAY 1 captions ---------------------------------------------------
+    caption("taking the cable car up", 13.0, 14.0, y=1500)
+    caption("into thin air", 20.05, 21.9)
+    caption("the scale of this place", 22.05, 23.9)
+    caption("and a quiet ride back down", 24.05, 25.9)
+    # DAY 2
+    caption("poles out. let's go.", 28.95, 29.9)
+    caption("the trail hugs the cliff", 32.05, 33.9)
+    caption("just me & the mountains", 34.05, 37.9)
+    caption("then, out of nowhere —", 38.05, 39.9)
+    text("a waterfall.", "serif", 120, W // 2, 1440, 40.05, 41.9)
+    caption("worth every single step", 42.2, 45.9)
+    # DAY 3
+    caption("slowing down in the city", 48.95, 49.9)
+    caption("peace in the middle of it all", 52.05, 53.9)
+    caption("people-watching, mostly", 54.05, 55.9)
+
+
+
+
+    location_tag("Shuncheng Mosque", "KUNMING  ·  YUNNAN", 50.05, 51.9)
+
+    # OUTRO 56-62 --------------------------------------------------
+    text("solo,", "serif", 170, W // 2, 700, 56.6, 61.2, dist=50)
+    text("not lonely.", "serif", 170, W // 2, 880, 57.4, 61.2, dist=50)
+    text("3 DAYS  ·  3 PLACES  ·  1 ME", "sb", 32, W // 2, 1120, 58.4, 61.2, track=8, fill=WARM)
+
+
+
+
+def build_20():
+    # TITLE 0-2
+    text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 0.25, 1.95, track=6)
+    text("SOLO", "black", 300, W // 2, 610, 0.1, 1.95, track=18, anim="pop", dist=60)
+    text("in Yunnan", "serif", 140, W // 2, 900, 0.45, 1.95)
+    text("DALI  ·  LIJIANG  ·  SHANGRI-LA", "m", 30, W // 2, 1100, 0.7, 1.95, track=5)
+    # STOPS
+    chapter(1, "Dali", None, "OLD TOWN  ·  YUNNAN", 2.0, 3.95, "01  ·  DALI", 5.0, label="STOP 01")
+    chapter(2, "Lijiang", None, "OLD TOWN  ·  JADE DRAGON SNOW MTN", 5.0, 6.95, "02  ·  LIJIANG", 13.0, label="STOP 02")
+    chapter(3, "Shangri-La", None, "TIGER LEAPING GORGE", 13.0, 14.95, "03  ·  SHANGRI-LA", 18.0, label="STOP 03")
+    caption("just me & the mountains", 15.02, 15.98)
+    text("a waterfall.", "serif", 120, W // 2, 1440, 16.02, 16.98)
+    # OUTRO 18-20
+    text("solo,", "serif", 170, W // 2, 700, 18.05, 19.9, dist=50)
+    text("not lonely.", "serif", 170, W // 2, 880, 18.4, 19.9, dist=50)
+    text("3 STOPS  ·  1 ME", "sb", 32, W // 2, 1120, 18.8, 19.9, track=8, fill=WARM)
+
+
+build_20() if CUT == "20s" else build_62()
 
 
 # ---------------------------------------------------------------- per-frame effects
-HITS = [4.0, 8.0, 10.0, 26.0, 46.0]
-BIG_HITS = [4.0, 8.0, 26.0, 46.0]
 
 
 def ease_out(x):
@@ -256,7 +282,7 @@ def draw_items(frame, t):
 def altitude_widget(frame, t):
     """Counter during the cable-car ride: lower station 3,356 m -> upper 4,506 m."""
     t0, t1 = 14.0, 20.0
-    if not (t0 <= t < t1):
+    if CUT != "62s" or not (t0 <= t < t1):
         return
     p = ease_out((t - t0 - 0.2) / 4.8)
     alt = int(3356 + (4506 - 3356) * p)
@@ -297,6 +323,8 @@ def camera(t):
     # punch-in on every cut in the teaser + section hits
     if s["tag"] == "teaser" or any(abs(s["start"] - h) < 1e-6 for h in HITS):
         z += 0.10 * np.exp(-u / 0.14)
+    elif CUT == "20s" and s["tag"] not in ("title", "outro"):
+        z += 0.05 * np.exp(-u / 0.12)  # small punch on every beat cut
     dx = dy = 0.0
     for h in BIG_HITS:
         if 0 <= t - h < 0.35:
@@ -334,7 +362,7 @@ def render_frame(raw, t, fi):
     fr = fr + np.repeat(np.repeat(g, 2, 0), 2, 1)
 
     # fade in from black / out to black
-    fade = min(1.0, t / 0.4, max(0.0, (TOTAL - t) / 1.0))
+    fade = min(1.0, t / 0.3, max(0.0, (TOTAL - t) / (1.0 if CUT == "62s" else 0.6)))
     fr = fr * fade
     return (np.clip(fr, 0, 1) * 255).astype(np.uint8).tobytes()
 
@@ -367,9 +395,11 @@ def build_audio(path_out):
     amb = np.pad(amb, ((0, max(0, n - len(amb))), (0, 0)))[:n]
     t = np.arange(n) / sr
     duck = np.ones(n)
-    duck[(t >= 38) & (t < 42)] = 0.75  # let the waterfall breathe
+    for seg in SEGS:  # let the waterfall breathe
+        if seg["clip"] in ("IMG_9334", "IMG_9344") and seg["tag"] != "teaser":
+            duck[(t >= seg["start"]) & (t < seg["end"])] = 0.75
     mix = music * duck[:, None] * 0.9 + amb
-    mix *= np.clip((TOTAL - t) / 1.2, 0, 1)[:, None]
+    mix *= np.clip((TOTAL - t) / (1.2 if CUT == "62s" else 0.7), 0, 1)[:, None]
     mix = np.tanh(mix * 1.1)
     with wave.open(path_out, "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
