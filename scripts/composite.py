@@ -242,7 +242,21 @@ def build_20():
     text("3 STOPS  ·  1 ME", "sb", 32, W // 2, 1120, 18.8, 19.9, track=8, fill=WARM)
 
 
-build_20() if CUT == "20s" else build_62()
+def build_30():
+    # TITLE 0-2
+    text("NOV 2026  ·  A SOLO TRIP", "sb", 30, W // 2, 560, 0.25, 1.95, track=6)
+    text("SOLO", "black", 300, W // 2, 610, 0.1, 1.95, track=18, anim="pop", dist=60)
+    text("in Yunnan", "serif", 140, W // 2, 900, 0.45, 1.95)
+    caption("into thin air", 15.02, 15.98)
+    caption("just me & the mountains", 21.02, 21.98)
+    text("a waterfall.", "serif", 120, W // 2, 1440, 23.02, 24.45)
+    # OUTRO 26-30
+    text("solo,", "serif", 170, W // 2, 700, 26.2, 29.9, dist=50)
+    text("not lonely.", "serif", 170, W // 2, 880, 26.8, 29.9, dist=50)
+    text("YUNNAN  ·  2026", "sb", 32, W // 2, 1120, 27.5, 29.9, track=8, fill=WARM)
+
+
+{"20s": build_20, "30s": build_30}.get(CUT, build_62)()
 
 
 # ---------------------------------------------------------------- per-frame effects
@@ -323,7 +337,7 @@ def camera(t):
     # punch-in on every cut in the teaser + section hits
     if s["tag"] == "teaser" or any(abs(s["start"] - h) < 1e-6 for h in HITS):
         z += 0.10 * np.exp(-u / 0.14)
-    elif CUT == "20s" and s["tag"] not in ("title", "outro"):
+    elif CUT in ("20s", "30s") and s["tag"] not in ("title", "outro"):
         z += 0.05 * np.exp(-u / 0.12)  # small punch on every beat cut
     dx = dy = 0.0
     for h in BIG_HITS:
@@ -362,7 +376,7 @@ def render_frame(raw, t, fi):
     fr = fr + np.repeat(np.repeat(g, 2, 0), 2, 1)
 
     # fade in from black / out to black
-    fade = min(1.0, t / 0.3, max(0.0, (TOTAL - t) / (1.0 if CUT == "62s" else 0.6)))
+    fade = min(1.0, t / 0.3, max(0.0, (TOTAL - t) / {"62s": 1.0, "30s": 0.8}.get(CUT, 0.6)))
     fr = fr * fade
     return (np.clip(fr, 0, 1) * 255).astype(np.uint8).tobytes()
 
@@ -399,7 +413,7 @@ def build_audio(path_out):
         if seg["clip"] in ("IMG_9334", "IMG_9344") and seg["tag"] != "teaser":
             duck[(t >= seg["start"]) & (t < seg["end"])] = 0.75
     mix = music * duck[:, None] * 0.9 + amb
-    mix *= np.clip((TOTAL - t) / (1.2 if CUT == "62s" else 0.7), 0, 1)[:, None]
+    mix *= np.clip((TOTAL - t) / {"62s": 1.2, "30s": 1.0}.get(CUT, 0.7), 0, 1)[:, None]
     mix = np.tanh(mix * 1.1)
     with wave.open(path_out, "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)

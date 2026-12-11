@@ -261,7 +261,7 @@ t = np.arange(N) / SR
 intro_lp = lp(mix, 900)
 w = np.clip((t - (DROP - 0.5)) / 0.5, 0, 1)
 mix = intro_lp * (1 - w) + mix * w
-mix *= np.clip((TOTAL + 0.5 - t) / (3.5 if TOTAL > 30 else 1.6), 0, 1)
+mix *= np.clip((TOTAL + 0.5 - t) / (3.5 if TOTAL > 40 else 2.4 if TOTAL > 25 else 1.6), 0, 1)
 
 mix = np.tanh(mix * 0.8) / np.tanh(0.8)
 mix /= np.max(np.abs(mix)) / 0.89

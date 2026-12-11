@@ -96,7 +96,42 @@ IMPACTS_20 = [(2, 0.6), (13, 0.45), (18, 0.3)]
 HITS_20 = [2.0, 5.0, 13.0]
 BIG_HITS_20 = [2.0, 13.0]
 
-if CUT == "20s":
+# ---------------------------------------------------------------- 30 s highlight reel
+# no stop cards, just the best moments in order; drop at 2 s, second lift at 18 s
+SEGMENTS_30 = [
+    ("IMG_9052", 12.5, 2.0, 1.0, "title"),
+    ("IMG_8875", 4.0, 1.0, 2.0, "hl"),
+    ("IMG_8881", 0.5, 1.0, 2.0, "hl"),
+    ("IMG_8881", 10.5, 1.5, 1.0, "hl"),
+    ("IMG_8926", 9.0, 1.5, 1.5, "hl"),
+    ("IMG_9045", 0.5, 1.0, 1.5, "hl"),
+    ("IMG_9045", 6.8, 1.0, 1.5, "hl"),
+    ("IMG_9052", 19.0, 1.5, 1.0, "hl"),
+    ("IMG_9147", 3.0, 1.5, 1.0, "hl"),
+    ("IMG_9154", 2.2, 1.0, 1.5, "hl"),
+    ("IMG_9175", 4.5, 1.0, 1.0, "hl"),
+    ("IMG_9203", 2.0, 1.0, 2.0, "hl"),
+    ("IMG_9203", 18.7, 1.0, 1.0, "hl"),
+    ("IMG_9220", 5.0, 2.0, 1.0, "hl"),
+    ("IMG_9338", 2.5, 1.0, 1.5, "hl"),
+    ("IMG_9350", 18.5, 1.0, 2.0, "hl"),
+    ("IMG_9306", 4.5, 1.0, 2.0, "hl"),
+    ("IMG_9290", 11.0, 1.0, 1.0, "hl"),
+    ("IMG_9334", 2.5, 1.0, 2.0, "hl"),
+    ("IMG_9344", 5.2, 1.5, 0.5, "hl"),
+    ("IMG_9376", 2.0, 1.5, 1.0, "hl"),
+    ("IMG_9371", 2.0, 4.0, 2.0, "outro"),
+]
+SECTIONS_30 = [(0, 2, "intro"), (2, 18, "main"), (18, 26, "main2"), (26, 30.5, "outro")]
+RISERS_30 = [(2, 2.0), (18, 1.5)]
+IMPACTS_30 = [(2, 0.6), (18, 0.5), (26, 0.3)]
+HITS_30 = [2.0, 18.0]
+BIG_HITS_30 = [2.0, 18.0]
+
+if CUT == "30s":
+    SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
+        SEGMENTS_30, SECTIONS_30, RISERS_30, IMPACTS_30, HITS_30, BIG_HITS_30)
+elif CUT == "20s":
     SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
         SEGMENTS_20, SECTIONS_20, RISERS_20, IMPACTS_20, HITS_20, BIG_HITS_20)
 else:
