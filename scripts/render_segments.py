@@ -8,7 +8,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import COLLAGE, FPS, H, OVER, W, timeline  # noqa: E402
+from edl import COLLAGE, FPS, H, OVER, THEME, W, timeline  # noqa: E402
 
 SRC, WORK = sys.argv[1], sys.argv[2]
 os.makedirs(WORK, exist_ok=True)
@@ -20,6 +20,14 @@ GRADE = (
     "colorbalance=rs=-0.04:gs=0.0:bs=0.05:rh=0.05:gh=0.01:bh=-0.04,"
     "vignette=angle=0.45"
 )
+if THEME == "cinematic":
+    # teal shadows, gold highlights, gently faded blacks (film print), heavier vignette
+    GRADE = (
+        "eq=contrast=1.12:saturation=0.9:gamma=0.96,"
+        "colorbalance=rs=-0.10:gs=-0.02:bs=0.10:rm=-0.02:bm=0.02:rh=0.09:gh=0.03:bh=-0.08,"
+        "curves=all='0/0.045 0.25/0.21 0.75/0.79 1/0.95',"
+        "vignette=angle=0.6"
+    )
 
 
 def atempo_chain(speed):

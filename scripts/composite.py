@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
-from edl import ALTITUDE, BIG_HITS, CUT, FPS, FREEZE, H, HITS, LEAKS, OVER, TOTAL, W, WHIPS, timeline  # noqa: E402
+from edl import ALTITUDE, BIG_HITS, CUT, DIPS, THEME, FPS, FREEZE, H, HITS, LEAKS, OVER, TOTAL, W, WHIPS, timeline  # noqa: E402
 
 WORK, MUSIC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 PREVIEW = None
@@ -27,7 +27,7 @@ FL = "/usr/share/fonts/truetype/liberation/"
 F = {
     "black": FI + "Inter-Black.otf", "xb": FI + "Inter-ExtraBold.otf", "b": FI + "Inter-Bold.otf",
     "sb": FI + "Inter-SemiBold.otf", "m": FI + "Inter-Medium.otf", "disp": FI + "InterDisplay-Bold.otf",
-    "serif": FL + "LiberationSerif-Italic.ttf", "serifb": FL + "LiberationSerif-BoldItalic.ttf",
+    "serif": FL + "LiberationSerif-Italic.ttf", "serifr": FL + "LiberationSerif-Regular.ttf", "serifb": FL + "LiberationSerif-BoldItalic.ttf",
 }
 _fc = {}
 
@@ -260,7 +260,32 @@ def build_30():
     text("Yunnan", "serif", 200, W // 2, 840, 27.2, 29.9, dist=50)
 
 
-{"20s": build_20, "30s": build_30}.get(CUT, build_62)()
+BAR_H = 210  # cinematic letterbox bar height (top and bottom)
+
+
+def build_30c():
+    soft = dict(anim="up", dist=14, fin=0.7, fout=0.6, shadow=0.45)
+    # opening line
+    text("I went to Yunnan,", "serif", 72, W // 2, 820, 0.5, 2.8, **soft)
+    text("and it looked like this.", "serif", 72, W // 2, 910, 1.3, 2.8, **soft)
+    # title card (the one "solo" mention)
+    text("S O L O", "serifr", 150, W // 2, 760, 3.2, 4.85, track=10, **soft)
+    text("in Yunnan", "serif", 80, W // 2, 940, 3.6, 4.85, **soft)
+    # subtitle-style lines in the bottom bar
+    sub = dict(anim="fade", fin=0.5, fout=0.4, shadow=0.0)
+    y = H - BAR_H + 58
+    text("Dali, in the afternoon light", "serif", 56, W // 2, y, 5.3, 6.85, fill=(235, 225, 205), **sub)
+    text("the nights were golden", "serif", 56, W // 2, y, 9.3, 10.85, fill=(235, 225, 205), **sub)
+    text("the water, impossibly clear", "serif", 56, W // 2, y, 11.3, 12.85, fill=(235, 225, 205), **sub)
+    text("into thin air", "serif", 56, W // 2, y, 17.3, 18.85, fill=(235, 225, 205), **sub)
+    text("just me & the mountains", "serif", 56, W // 2, y, 21.3, 22.85, fill=(235, 225, 205), **sub)
+    text("and a waterfall, out of nowhere", "serif", 56, W // 2, y, 25.3, 26.85, fill=(235, 225, 205), **sub)
+    # end card
+    text("until next time,", "serif", 72, W // 2, 800, 27.4, 29.9, **soft)
+    text("Y U N N A N", "serifr", 110, W // 2, 900, 27.9, 29.9, track=8, **soft)
+
+
+{"20s": build_20, "30s": build_30, "30c": build_30c}.get(CUT, build_62)()
 
 
 # ---------------------------------------------------------------- per-frame effects
@@ -322,7 +347,7 @@ _y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
 SHADE = 1 - 0.38 * np.clip((_y - 0.55) / 0.45, 0, 1) ** 1.4 - 0.22 * np.clip((0.12 - _y) / 0.12, 0, 1)
 
 rng = np.random.default_rng(3)
-GRAIN = [rng.normal(0, 0.009, (H // 2, W // 2, 1)).astype(np.float32) for _ in range(6)]
+GRAIN = [rng.normal(0, 0.016 if THEME == "cinematic" else 0.009, (H // 2, W // 2, 1)).astype(np.float32) for _ in range(6)]
 
 
 def seg_at(t):
@@ -341,6 +366,8 @@ def camera(t):
     # punch-in on every cut in the teaser + section hits
     if s["tag"] == "teaser" or any(abs(s["start"] - h) < 1e-6 for h in HITS):
         z += 0.10 * np.exp(-u / 0.14)
+    if THEME == "cinematic":  # slow, steady push-in only
+        z = 1.0 + 0.07 * p
     elif CUT in ("20s", "30s") and s["tag"] not in ("title", "outro"):
         z += 0.05 * np.exp(-u / 0.12)  # small punch on every beat cut
     dx = dy = 0.0
@@ -429,6 +456,16 @@ def leak(fr, t, dur=0.8):
     return fr
 
 
+def bloom(fr):
+    """Soft warm halation around highlights."""
+    small = fr[::6, ::6]
+    lum = small.mean(axis=2, keepdims=True)
+    hi = np.clip((lum - 0.62) / 0.38, 0, 1) * small
+    im = Image.fromarray((hi * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR)
+    g = np.asarray(im, dtype=np.float32) / 255.0 * np.array([1.0, 0.85, 0.65], np.float32)
+    return 1 - (1 - fr) * (1 - 0.45 * g)
+
+
 def render_frame(raw, t, fi):
     z, dx, dy = camera(t)
     cw, ch = OW / z, OH / z
@@ -449,11 +486,21 @@ def render_frame(raw, t, fi):
         shutter_fl = 0.8 * np.exp(-u / 0.05)
     fr = whip(fr, t)
 
-    # readable text: soft dark gradient at the bottom and a hint at the top
-    fr *= SHADE
+    if THEME == "cinematic":
+        fr = bloom(fr)
+        fr = leak(fr, t, 1.3)
+        for c in DIPS:  # dip to black
+            if abs(t - c) < 0.3:
+                fr = fr * (abs(t - c) / 0.3) ** 1.5
+        fr[:BAR_H] = 0
+        fr[H - BAR_H:] = 0
+    else:
+        # readable text: soft dark gradient at the bottom and a hint at the top
+        fr *= SHADE
     draw_items(fr, t)
     altitude_widget(fr, t)
-    fr = leak(fr, t)
+    if THEME != "cinematic":
+        fr = leak(fr, t)
 
     # white flash on hits
     fl = shutter_fl
@@ -470,7 +517,7 @@ def render_frame(raw, t, fi):
     fr = fr + np.repeat(np.repeat(g, 2, 0), 2, 1)
 
     # fade in from black / out to black
-    fade = min(1.0, t / 0.3, max(0.0, (TOTAL - t) / {"62s": 1.0, "30s": 0.8}.get(CUT, 0.6)))
+    fade = min(1.0, t / (1.0 if THEME == "cinematic" else 0.3), max(0.0, (TOTAL - t) / {"62s": 1.0, "30s": 0.8, "30c": 1.6}.get(CUT, 0.6)))
     fr = fr * fade
     return (np.clip(fr, 0, 1) * 255).astype(np.uint8).tobytes()
 
@@ -493,6 +540,8 @@ def build_audio(path_out):
         target = {"IMG_9334": 0.09, "IMG_9344": 0.12}.get(s["clip"], 0.035)
         if s["tag"] == "hook":
             target = 0.05
+        if THEME == "cinematic":
+            target *= 0.6  # let the score lead
         g = min(target / rms, 6.0)
         a = np.tanh(a * g * 2) / 2
         f = np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (0.03 * sr))[:, None]
@@ -507,7 +556,7 @@ def build_audio(path_out):
         if seg["clip"] in ("IMG_9334", "IMG_9344") and seg["tag"] != "teaser":
             duck[(t >= seg["start"]) & (t < seg["end"])] = 0.75
     mix = music * duck[:, None] * 0.9 + amb
-    mix *= np.clip((TOTAL - t) / {"62s": 1.2, "30s": 1.0}.get(CUT, 0.7), 0, 1)[:, None]
+    mix *= np.clip((TOTAL - t) / {"62s": 1.2, "30s": 1.0, "30c": 2.0}.get(CUT, 0.7), 0, 1)[:, None]
     mix = np.tanh(mix * 1.1)
     with wave.open(path_out, "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)

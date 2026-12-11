@@ -145,8 +145,35 @@ WHIPS_30 = [7.0, 9.5, 10.5, 14.0, 19.0, 20.0, 24.5, 25.5]
 LEAKS_30 = [4.0, 18.0, 26.5]
 ALTITUDE_30 = (14.0, 16.0)
 
-WHIPS, LEAKS, COLLAGE, ALTITUDE = [], [], [], (14.0, 20.0)
-if CUT == "30s":
+# ---------------------------------------------------------------- 30 s cinematic film theme
+# Longer, calmer shots on the bar/beat, film burns, dips to black, piano + strings score.
+SEGMENTS_30C = [
+    ("IMG_9052", 12.0, 3.0, 1.0, "open"),         # boardwalk + snow peak
+    ("IMG_9154", 0.2, 2.0, 1.0, "c"),             # title: SOLO in Yunnan
+    ("IMG_8875", 4.0, 2.0, 1.0, "c"),             # Dali street
+    ("IMG_8881", 0.5, 2.0, 1.0, "c"),             # Dali arch
+    ("IMG_8926", 8.0, 2.0, 1.0, "c"),             # night canal
+    ("IMG_9045", 0.3, 2.0, 1.0, "c"),             # mirror lake
+    ("IMG_9052", 18.5, 2.0, 1.0, "c"),            # wave
+    ("IMG_9147", 2.0, 2.0, 1.0, "c"),             # Impression show
+    ("IMG_9203", 1.5, 2.0, 1.5, "c"),             # sun over the peak
+    ("IMG_9220", 5.0, 2.0, 1.0, "c"),             # window, thoughtful
+    ("IMG_9338", 2.0, 2.0, 1.0, "c"),             # gorge trail
+    ("IMG_9350", 17.0, 2.0, 1.5, "c"),            # river valley
+    ("IMG_9344", 5.0, 2.0, 0.5, "c"),             # waterfall slow-mo
+    ("IMG_9371", 2.0, 3.0, 1.5, "outro"),         # viewpoint
+]
+SECTIONS_30C = [(0, 30.5, "cine")]
+DIPS_30C = [9.0, 21.0]
+LEAKS_30C = [3.0, 15.0, 27.0]
+
+WHIPS, LEAKS, COLLAGE, ALTITUDE, DIPS = [], [], [], (14.0, 20.0), []
+THEME = "cinematic" if CUT == "30c" else "default"
+if CUT == "30c":
+    SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
+        SEGMENTS_30C, SECTIONS_30C, [], [], [], [])
+    LEAKS, DIPS = LEAKS_30C, DIPS_30C
+elif CUT == "30s":
     SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
         SEGMENTS_30, SECTIONS_30, RISERS_30, IMPACTS_30, HITS_30, BIG_HITS_30)
     WHIPS, LEAKS, COLLAGE, ALTITUDE = WHIPS_30, LEAKS_30, COLLAGE_30, ALTITUDE_30
@@ -156,7 +183,7 @@ elif CUT == "20s":
 else:
     SEGMENTS, SECTIONS, RISERS, IMPACTS, HITS, BIG_HITS = (
         SEGMENTS_62, SECTIONS_62, RISERS_62, IMPACTS_62, HITS_62, BIG_HITS_62)
-DROP = SECTIONS[1][0]
+DROP = SECTIONS[1][0] if len(SECTIONS) > 1 else 0.0
 FREEZE = 0.5  # seconds of polaroid freeze at the end of "freeze:" segments
 
 
