@@ -30,3 +30,16 @@ python3 scripts/make_music.py work/music.wav
 python3 scripts/composite.py work/ work/music.wav output/solo-in-yunnan.mp4
 ```
 Edit `scripts/edl.py` to change clips and timing, and `scripts/composite.py` to change text.
+
+# The Last Light: an animated short story
+
+`output/the-last-light.mp4`: a 66 s vertical (1080×1920, 30 fps) animated story, drawn entirely in code (no footage). An old lighthouse keeper lights his lamp every night for forty years though no ship passes. A storm breaks the lamp, and that night the sea fills with lanterns: sailors who had steered home by his beam come to light the way for him.
+
+The score (piano, pads, ocean, rain, thunder synced to the lightning) is synthesized in `scripts/story_music.py`, so it is free of copyright claims.
+
+```
+python3 scripts/story_music.py work/story_music.wav
+ffmpeg -i work/story_music.wav -af loudnorm=I=-14:TP=-1.5 work/story_music_norm.wav
+python3 scripts/story_last_light.py work/story_music_norm.wav output/the-last-light.mp4
+```
+Edit `SUBS` in `scripts/story_last_light.py` to change the text; `--still T out.png` renders a single frame.
