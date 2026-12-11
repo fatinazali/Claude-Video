@@ -264,14 +264,11 @@ BAR_H = 210  # cinematic letterbox bar height (top and bottom)
 
 
 def build_30c():
-    soft = dict(anim="up", dist=14, fin=0.7, fout=0.6, shadow=0.45)
-    # opening title (the one "solo" mention)
-    text("S O L O", "serifr", 150, W // 2, 760, 0.6, 2.85, track=10, **soft)
-    text("in Yunnan", "serif", 80, W // 2, 940, 1.1, 2.85, **soft)
-    # subtitle-style lines in the bottom bar
-    sub = dict(anim="fade", fin=0.5, fout=0.4, shadow=0.0)
+    # every line is a subtitle in the bottom letterbox bar
+    sub = dict(anim="fade", fin=0.45, fout=0.35, shadow=0.0)
     y = H - BAR_H + 58
     lines = [
+        ("Solo in Yunnan", 0.6, 2.85),
         ("where the mountains meet the sky", 3.3, 4.85),
         ("old streets, slow afternoons", 5.3, 6.85),
         ("lanterns on the water", 9.3, 10.85),
@@ -279,12 +276,10 @@ def build_30c():
         ("closer to the clouds", 17.3, 18.85),
         ("one step at a time", 21.3, 22.85),
         ("it kept surprising me", 25.3, 26.85),
+        ("see you again, Yunnan", 27.4, 29.9),
     ]
     for line, t0, t1 in lines:
         text(line, "serif", 56, W // 2, y, t0, t1, fill=(235, 225, 205), **sub)
-    # end card
-    text("see you again,", "serif", 72, W // 2, 800, 27.4, 29.9, **soft)
-    text("Y U N N A N", "serifr", 110, W // 2, 900, 27.9, 29.9, track=8, **soft)
 
 
 {"20s": build_20, "30s": build_30, "30c": build_30c}.get(CUT, build_62)()
@@ -531,8 +526,15 @@ def read_wav(p):
         return a.reshape(-1, wf.getnchannels()), wf.getframerate()
 
 
+NO_MUSIC = MUSIC == "none"
+
+
 def build_audio(path_out):
-    music, sr = read_wav(MUSIC)
+    if NO_MUSIC:  # natural sound only, for adding a trending sound in-app
+        sr = 48000
+        music = np.zeros((int((TOTAL + 1) * sr), 2), np.float32)
+    else:
+        music, sr = read_wav(MUSIC)
     amb_parts = []
     for s in SEGS:
         a, _ = read_wav(os.path.join(WORK, f"seg{s['i']:02d}.wav"))
@@ -579,7 +581,7 @@ def main():
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
          "-r", str(FPS), "-i", "-", "-ss", f"{t_start}", "-t", f"{t_end - t_start}", "-i", mixwav,
          "-map", "0:v", "-map", "1:a",
-         "-af", "loudnorm=I=-14:TP=-1.0:LRA=9",
+         "-af", "loudnorm=I=-24:TP=-3.0:LRA=9" if NO_MUSIC else "loudnorm=I=-14:TP=-1.0:LRA=9",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p",
          "-profile:v", "high", "-movflags", "+faststart",
          "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", OUT],
